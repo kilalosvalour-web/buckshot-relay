@@ -70,8 +70,12 @@ export class Room extends DurableObject {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const m = url.pathname.match(/^\/room\/([A-Za-z]{4})$/);
+    const m = url.pathname.match(/^\/room\/([A-Za-z]{6})$/);
     if (!m) return new Response("Buckshot relay is running.", { status: 200 });
+    // secret word: only game copies that know it may open a room
+    if (env.GAME_KEY && url.searchParams.get("k") !== env.GAME_KEY) {
+      return new Response("Forbidden", { status: 403 });
+    }
     const stub = env.ROOMS.get(env.ROOMS.idFromName(m[1].toUpperCase()));
     return stub.fetch(request);
   },
